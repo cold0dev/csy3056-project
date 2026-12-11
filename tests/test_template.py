@@ -1,4 +1,4 @@
-from src.template import execute_templated_text
+from src.template import execute_templated_text, Template
 
 # execute_templated_text tests
 
@@ -43,3 +43,15 @@ def test_execute_templated_text_variable_syntax():
   text = "{{ three }} + {{three}} + {{three }} = 9"
   result = execute_templated_text(text, scope)
   assert result == "3 + 3 + 3 = 9"
+
+# Template class test
+
+def test_template_modyfing_scope():
+  scope = { "three": "3" }
+  text = "{{ three }} + {{ three }} = 6"
+  template = Template(text, scope)
+  result = template.execute()
+  assert result == "3 + 3 = 6"
+  template.scope["three"] = "4"
+  result = template.execute()
+  assert result == "4 + 4 = 6"
