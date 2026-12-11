@@ -4,7 +4,7 @@ class VariableNotFoundException(Exception): pass
 class EmptyVariableException(Exception): pass
 class EmptyEvaluationException(Exception): pass
 
-def execute_text(text: str, scope={}):
+def execute_templated_text(text: str, scope={}):
   # Find all variables
   for variable in re.finditer(r"\{\{([\s\S]*?)\}\}", text):
     variable_text = variable.group(0)
