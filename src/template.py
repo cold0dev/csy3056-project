@@ -1,0 +1,33 @@
+import re
+
+class VariableNotFoundException(Exception): pass
+class EmptyVariableException(Exception): pass
+class EmptyEvaluationException(Exception): pass
+
+def execute_text(text: str, scope={}):
+  # Find all variables
+  for variable in re.finditer(r"\{\{([\s\S]*?)\}\}", text):
+    variable_text = variable.group(0)
+    variable_name = variable.group(1).strip()
+    # Validate variable
+    if variable_name == "":
+      raise EmptyVariableException()
+    if variable_name not in scope:
+      raise VariableNotFoundException(f"Variable {variable_name} not found in scope")
+    # Apply variable
+    text = text.replace(variable_text, str(scope[variable_name]))
+
+  # Evaluation
+  for evaluation in re.finditer(r"\[\[(.*?)\]\]", text, re.DOTALL):
+    evaluation_text = evaluation.group(0)
+    evaluation_code = evaluation.group(1).strip()
+
+    if evaluation_code == "":
+      raise EmptyEvaluationException()
+
+    result = eval(f"[{evaluation_code}]")
+    if isinstance(result, list):
+      result = "\n".join([str(v) for v in result])
+    text = text.replace(evaluation_text, result)
+
+  return text
