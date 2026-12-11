@@ -1,3 +1,4 @@
+from __future__ import annotations
 from enum import Enum, auto
 import re
 
@@ -8,6 +9,7 @@ class EndpointParamType(Enum):
   String = auto()
   Number = auto()
 
+  @staticmethod
   def str_to_param(name) -> EndpointParamType:
     match name:
       case "str": return EndpointParamType.String
@@ -27,14 +29,13 @@ class EndpointParam:
 
     self.param_type = type
 
-def extract_endpoint_params(route: str) -> list[EndpointParam]:
-  params = []
+  @staticmethod
+  def extract_endpoint_params(route: str) -> list[EndpointParam]:
+    params = []
 
-  for param in re.finditer(r"<([a-z]*):([a-z]*)>", route):
-    name = param.group(1)
-    type = param.group(2)
-    params.append(EndpointParam(name, ))
+    for param in re.finditer(r"<([a-z]*):([a-z]*)>", route):
+      name = param.group(1).strip()
+      type = param.group(2).strip()
+      params.append(EndpointParam(name, EndpointParamType.str_to_param(type)))
 
-  return params
-
-extract_endpoint_params("/about/<id:num>/<field:str>")
+    return params
