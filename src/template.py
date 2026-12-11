@@ -22,12 +22,15 @@ def execute_text(text: str, scope={}):
     evaluation_text = evaluation.group(0)
     evaluation_code = evaluation.group(1).strip()
 
+    # Validate evaluation
     if evaluation_code == "":
       raise EmptyEvaluationException()
 
     result = eval(f"[{evaluation_code}]")
+    # Handle list result
     if isinstance(result, list):
       result = "\n".join([str(v) for v in result])
+    # Apply evaluation
     text = text.replace(evaluation_text, result)
 
   return text
