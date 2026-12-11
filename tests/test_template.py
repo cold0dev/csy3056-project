@@ -55,3 +55,5 @@ def test_template_modyfing_scope():
   template.scope["three"] = "4"
   result = template.execute()
   assert result == "4 + 4 = 6"
+
+# Exception tests
