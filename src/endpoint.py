@@ -1,13 +1,18 @@
 from enum import Enum, auto
+from endpoint_param import EndpointParam
 
-class EndpointParamType(Enum):
-  String = auto()
-  Number = auto()
+class InvalidEndpointMethod(Exception): pass
 
-class EndpointParam:
-  param_name: str
-  param_type: EndpointParamType
+class EndpointMethod(Enum):
+  GET = auto()
+  POST = auto()
+  PUT = auto()
+  DELETE = auto()
 
 class Endpoint:
   route: str
+  method: EndpointMethod
   params: list[EndpointParam]
+
+  def __init__(self, route: str, method: EndpointMethod):
+    pass
