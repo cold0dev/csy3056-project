@@ -1,4 +1,4 @@
-from src.component import process_value
+from src.server import process_value
 
 
 def test_process_value_returns_input():
