@@ -1,19 +1,19 @@
 from __future__ import annotations
-from enum import Enum, auto
+from enum import auto, StrEnum
 import re
 
 class InvalidEndpointParamType(Exception): pass
 class InvalidEndpointParamTypeName(Exception): pass
 
-class EndpointParamType(Enum):
-  String = auto()
-  Number = auto()
+class EndpointParamType(StrEnum):
+  String = "str"
+  Number = "num"
 
   @staticmethod
   def str_to_param(name) -> EndpointParamType:
     match name:
-      case "str": return EndpointParamType.String
-      case "num": return EndpointParamType.Number
+      case EndpointParamType.String.value: return EndpointParamType.String
+      case EndpointParamType.Number.value: return EndpointParamType.Number
       case _: raise InvalidEndpointParamTypeName(f"{name} is not a valid param type")
 
 class EndpointParam:
