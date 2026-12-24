@@ -5,6 +5,7 @@ class InvalidEndpointMethod(Exception): pass
 class EmptyCallbackException(Exception): pass
 class EndpointPathAfterParamException(Exception): pass
 
+
 class EndpointMethod(Enum):
   GET = auto()
   POST = auto()
@@ -12,11 +13,10 @@ class EndpointMethod(Enum):
   DELETE = auto()
 
 class Endpoint:
-  route: str
+  route: list[tuple[str, str]]
   method: EndpointMethod
   params: list[EndpointParam]
 
-  # urllib.parse.urlsplit
   @staticmethod
   def extract_route_without_params(route: str) -> str:
     path = []
@@ -31,6 +31,17 @@ class Endpoint:
         param_start = True
 
     return "/".join(path)
+    
+  @staticmethod
+  def extract_route_with_params(route: str) -> list[tuple[str, str]]:
+    path = []
+    for entry in route.split("/"):
+      if entry == "": continue
+      if ":" in entry:
+        path.append((EndpointParam.extract_param_name(entry), "PARAM"))
+      else:
+        path.append((entry, "PATH"))
+    return path
 
   def __init__(self, route: str, method: EndpointMethod, callback):
     if not isinstance(method, EndpointMethod):
@@ -39,7 +50,7 @@ class Endpoint:
     # TODO: make validation more specific
     if callback is None: raise EmptyCallbackException()
 
-    self.route = Endpoint.extract_route_without_params(route)
+    self.route = Endpoint.extract_route_with_params(route)
     self.method = method
     self.callback = callback
 
@@ -50,18 +61,19 @@ class Endpoint:
 
   def match(self, path: str):
     """Return the converted param values if path matches this endpoint, else None."""
-    if not self.params:
-      return [] if path == self.route else None
-
-    if not path.startswith(self.route + "/"):
-      return None
-    values = path[len(self.route) + 1:].split("/")
-    if len(values) != len(self.params):
+    values = [] if path == "/" else path.removeprefix("/").split("/")
+    if len(values) != len(self.route):
       return None
 
     result = []
-    for value, param in zip(values, self.params):
+    params = iter(self.params)
+    for value, (name, kind) in zip(values, self.route):
+      if kind == "PATH":
+        if value != name: return None
+        continue
+
       if value == "": return None
+      param = next(params)
       if param.param_type == EndpointParamType.Number:
         try: result.append(float(value) if "." in value else int(value))
         except ValueError: return None

@@ -39,3 +39,7 @@ class EndpointParam:
       params.append(EndpointParam(name, EndpointParamType.str_to_param(type)))
 
     return params
+    
+  @staticmethod
+  def extract_param_name(param: str) -> str:
+    return re.search(r"<([a-z]*):[a-z]*>", param).group(1)
