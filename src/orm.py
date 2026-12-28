@@ -45,6 +45,7 @@ class ORM:
         
     @staticmethod
     def extract_model_fields(model: ORMModel) -> list[tuple[str, str]]:
+        """Extract user defined class properties"""
         fields = []
         model_dict = model.__dict__
         
@@ -54,7 +55,8 @@ class ORM:
             
         return fields
         
-    def migrate_model(self, model: ORMModel):
+    def migrate_model(self, model: ORMModel) -> str:
+        """Convert python class definition to sqlite create table query"""
         entity_name = model.entity_name
         if entity_name == "": raise InvalidORMEntityName()
         
