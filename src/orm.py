@@ -1,0 +1,61 @@
+import sqlite3
+
+class InvalidORMConfig(Exception): pass
+class InvalidORMModel(Exception): pass
+class InvalidORMEntityName(Exception): pass
+
+class ORMEntity: pass
+
+class ORMStringEntity(ORMEntity):
+    value: str
+    
+    def __init__(self, value: str): self.value = value
+
+class ORMIntegerEntity(ORMEntity):
+    value: int
+    
+    def __init__(self, value: int): self.value = value
+
+def string(value: str = ""): return ORMStringEntity(value)
+def integer(value: int = 0): return ORMIntegerEntity(value)
+
+class ORMModel:
+    entity_name: str = ""
+
+class ORMConfig:
+    filename: str = "data.db"
+    
+    def __init__(self):
+        pass
+    
+    def Filename(self, filename: str):
+        self.filename = filename
+
+class ORM:
+    connection: sqlite3.Connection
+    cursor: sqlite3.Cursor
+    
+    entities: list[str]
+    
+    def __init__(self, config: ORMConfig):
+        if not isinstance(config, InvalidORMConfig): raise InvalidORMConfig()
+        self.connection = sqlite3.connect(config.filename)
+        self.cursor = self.connection.cursor()
+        
+    @staticmethod
+    def extract_model_fields(model: ORMModel) -> list[tuple[str, str]]:
+        fields = []
+        model_dict = model.__dict__
+        
+        for key, value in model_dict.items():
+            if isinstance(value, ORMIntegerEntity): fields.append((key, "integer"))
+            if isinstance(value, ORMStringEntity): fields.append((key, "string"))
+            
+        return fields
+        
+    def migrate_model(self, model: ORMModel):
+        entity_name = model.entity_name
+        if entity_name == "": raise InvalidORMEntityName()
+        
+        query = []
+        query.append(f"CREATE TABLE IF NOT EXISTS {entity_name}(")
