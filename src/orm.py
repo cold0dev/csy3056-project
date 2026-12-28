@@ -29,6 +29,7 @@ class ORMConfig:
         pass
     
     def Filename(self, filename: str):
+        """Set filename in config"""
         self.filename = filename
         return self
 
