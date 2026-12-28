@@ -55,6 +55,24 @@ class ORM:
             
         return fields
         
+    @staticmethod
+    def validate_model(model: ORMModel) -> tuple[str, list[tuple[str, str]]]:
+        model_cls = model if isinstance(model, type) else type(model)
+        if not issubclass(model_cls, ORMModel): raise InvalidORMModel()
+        entity_name = model.entity_name
+        if entity_name == "": raise InvalidORMEntityName()
+        fields = ORM.extract_model_fields(model)
+        if not fields: raise InvalidORMModel()
+        return entity_name, fields
+        
+    @staticmethod
+    def extract_field_values(model: ORMModel, fields: list[tuple[str, str]]) -> list:
+        values = []
+        for field_name, _ in fields:
+            value = getattr(model, field_name)
+            values.append(value.value if isinstance(value, ORMEntity) else value)
+        return values
+        
     def migrate_model(self, model: ORMModel) -> str:
         """Convert python class definition to sqlite create table query"""
         entity_name = model.entity_name
