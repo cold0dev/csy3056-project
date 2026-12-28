@@ -59,6 +59,17 @@ class ORM:
         """Convert python class definition to sqlite create table query"""
         entity_name = model.entity_name
         if entity_name == "": raise InvalidORMEntityName()
+        fields = ORM.extract_model_fields(model)
         
         query = []
         query.append(f"CREATE TABLE IF NOT EXISTS {entity_name}(")
+        # Types are not fully supported yet
+        for index, field in enumerate(fields):
+            query.append(field[0])
+            if index != len(fields) - 1: query.append(",")
+            else: query.append(")")
+        
+        query = "".join(query)
+        self.cursor.execute(query)
+        return query
+        
