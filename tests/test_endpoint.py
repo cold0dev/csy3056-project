@@ -1,13 +1,8 @@
 from src.endpoint import Endpoint
-
-def test_endpoint_extract_route_without_params():
-  endpoint = "/home/about/<name:str>"
-  result = Endpoint.extract_route_without_params(endpoint)
-  assert result == "/home/about"
   
-def test_endpoint_extract_route_with_params():
+def test_endpoint_extract_route():
   endpoint = "/home/<name:str>/about"
-  result = Endpoint.extract_route_with_params(endpoint)
+  result = Endpoint.extract_route(endpoint)
   print(result)
   assert result == [('home', 'PATH'), ('name', 'PARAM'), ('about', 'PATH')]
 

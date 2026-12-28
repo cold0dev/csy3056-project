@@ -16,24 +16,10 @@ class Endpoint:
   route: list[tuple[str, str]]
   method: EndpointMethod
   params: list[EndpointParam]
-
-  @staticmethod
-  def extract_route_without_params(route: str) -> str:
-    path = []
-    parts = route.split("/")
-    param_start = False
-
-    for part in parts:
-      if "<" not in part:
-        if param_start: raise EndpointPathAfterParamException()
-        path.append(part)
-      else:
-        param_start = True
-
-    return "/".join(path)
     
   @staticmethod
-  def extract_route_with_params(route: str) -> list[tuple[str, str]]:
+  def extract_route(route: str) -> list[tuple[str, str]]:
+    """Extract endpoint route with the distinction of path and parameter"""
     path = []
     for entry in route.split("/"):
       if entry == "": continue
@@ -50,7 +36,7 @@ class Endpoint:
     # TODO: make validation more specific
     if callback is None: raise EmptyCallbackException()
 
-    self.route = Endpoint.extract_route_with_params(route)
+    self.route = Endpoint.extract_route(route)
     self.method = method
     self.callback = callback
 
