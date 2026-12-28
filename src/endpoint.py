@@ -33,7 +33,6 @@ class Endpoint:
     if not isinstance(method, EndpointMethod):
       raise InvalidEndpointMethod()
 
-    # TODO: make validation more specific
     if callback is None: raise EmptyCallbackException()
 
     self.route = Endpoint.extract_route(route)
