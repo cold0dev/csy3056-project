@@ -91,3 +91,44 @@ class ORM:
         self.cursor.execute(query)
         return query
         
+    def add(self, model: ORMModel) -> int:
+        """Insert a model record into its table and return the row id"""
+        entity_name, fields = ORM.validate_model(model)
+        columns = ",".join(field[0] for field in fields)
+        placeholders = ",".join("?" for _ in fields)
+        values = ORM.extract_field_values(model, fields)
+        
+        query = f"INSERT INTO {entity_name}({columns}) VALUES ({placeholders})"
+        self.cursor.execute(query, values)
+        self.connection.commit()
+        return self.cursor.lastrowid
+        
+    def remove(self, model: ORMModel) -> int:
+        """Delete records matching the model's field values and return affected row count"""
+        entity_name, fields = ORM.validate_model(model)
+        raw_values = ORM.extract_field_values(model, fields)
+        
+        conditions = []
+        values = []
+        for (field_name, _), value in zip(fields, raw_values):
+            if value is None:
+                conditions.append(f"{field_name} IS NULL")
+            else:
+                conditions.append(f"{field_name} = ?")
+                values.append(value)
+                
+        query = f"DELETE FROM {entity_name} WHERE {' AND '.join(conditions)}"
+        self.cursor.execute(query, values)
+        self.connection.commit()
+        return self.cursor.rowcount
+        
+    def get_all(self, model: ORMModel) -> list[dict]:
+        """Fetch all records for the given model as a list of dicts"""
+        entity_name, fields = ORM.validate_model(model)
+        field_names = [field[0] for field in fields]
+        columns = ",".join(field_names)
+        
+        query = f"SELECT {columns} FROM {entity_name}"
+        rows = self.cursor.execute(query).fetchall()
+        return [dict(zip(field_names, row)) for row in rows]
+        
