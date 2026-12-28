@@ -3,6 +3,7 @@ from enum import auto, StrEnum
 import re
 
 class InvalidEndpointParamType(Exception): pass
+class InvalidEndpointParamName(Exception): pass
 class InvalidEndpointParamTypeName(Exception): pass
 
 class EndpointParamType(StrEnum):
@@ -21,7 +22,7 @@ class EndpointParam:
   param_type: EndpointParamType
 
   def __init__(self, name: str, type: EndpointParamType):
-    # TODO: validate name
+    if name == "" or name is None: raise InvalidEndpointParamName()
     self.param_name = name
 
     if not isinstance(type, EndpointParamType):
@@ -31,6 +32,7 @@ class EndpointParam:
 
   @staticmethod
   def extract_endpoint_params(route: str) -> list[EndpointParam]:
+    """Extract endpoint parameters using format: <name:type>"""
     params = []
 
     for param in re.finditer(r"<([a-z]*):([a-z]*)>", route):
