@@ -47,7 +47,7 @@ class ORM:
     def extract_model_fields(model: ORMModel) -> list[tuple[str, str]]:
         """Extract user defined class properties"""
         fields = []
-        model_dict = model.__dict__
+        model_dict = model.__dict__ if isinstance(model, type) else type(model).__dict__
         
         for key, value in model_dict.items():
             if isinstance(value, ORMIntegerEntity): fields.append((key, "integer"))
