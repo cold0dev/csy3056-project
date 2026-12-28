@@ -39,7 +39,7 @@ class ORM:
     entities: list[str]
     
     def __init__(self, config: ORMConfig):
-        if not isinstance(config, InvalidORMConfig): raise InvalidORMConfig()
+        if not isinstance(config, ORMConfig): raise InvalidORMConfig()
         self.connection = sqlite3.connect(config.filename)
         self.cursor = self.connection.cursor()
         
