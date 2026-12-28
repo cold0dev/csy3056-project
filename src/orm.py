@@ -30,6 +30,7 @@ class ORMConfig:
     
     def Filename(self, filename: str):
         self.filename = filename
+        return self
 
 class ORM:
     connection: sqlite3.Connection
